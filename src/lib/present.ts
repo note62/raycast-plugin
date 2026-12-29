@@ -43,3 +43,16 @@ export function isOverdue(task: { due?: string; state: string }, today: string):
   if (!task.due || task.state === "done" || task.state === "cancelled") return false;
   return task.due.slice(0, 10) < today;
 }
+
+/**
+ * The due time as short as a narrow card needs it: the time for today, the day for another day, nothing for a task
+ * that is only due today.
+ */
+export function shortDue(due: string | undefined, today: string, locale?: string): string | undefined {
+  if (!due) return undefined;
+  const day = due.slice(0, 10);
+  if (day === today) return due.slice(11) || undefined;
+  const date = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return due;
+  return date.toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+}

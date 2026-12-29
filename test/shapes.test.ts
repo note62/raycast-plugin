@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { callTool, Note62Error } from "../src/lib/client.ts";
-import { readFavorites, readHabits, readRecentNotes, readSearch, readTasks } from "../src/lib/shapes.ts";
+import {
+  readFavorites,
+  readHabits,
+  readRecentNotes,
+  readSearch,
+  readTaskCounts,
+  readTasks,
+} from "../src/lib/shapes.ts";
 import { TOKEN, toolResult, withServer } from "./server.ts";
 
 const link = "note62://open?vault=00000000-0000-4000-8000-000000000001&note=sample-1";
@@ -10,7 +17,6 @@ const note = { path: "Samples/Bread.md", title: "Bread", name: "Bread" };
 const task = {
   id: "t1",
   path: note.path,
-  noteTitle: "Bread",
   line: 3,
   state: "open",
   text: "Buy flour",
@@ -44,11 +50,25 @@ test("reads search results", () => {
 
 test("reads tasks", () => {
   const today = "2026-01-02";
-  const full = { ...task, state: "new-state", due: "2026-01-02 08:30", priority: "high", done: "2026-01-03", link };
+  const full = {
+    ...task,
+    noteTitle: "Bread",
+    state: "new-state",
+    due: "2026-01-02 08:30",
+    priority: "high",
+    done: "2026-01-03",
+    link,
+  };
   assert.deepEqual(readTasks({ today, items: [task, full] }), { today, items: [task, full] });
   assert.throws(() => readTasks({ items: [] }), isUnknownShape);
   assert.throws(() => readTasks({ today, items: [{ ...task, line: "3" }] }), isUnknownShape);
   assert.throws(() => readTasks({ today, items: [{ ...task, tags: [1] }] }), isUnknownShape);
+});
+
+test("reads the counts of the day", () => {
+  const counts = { today: "2026-01-02", dueToday: 2, overdue: 1, doneToday: 0 };
+  assert.deepEqual(readTaskCounts({ ...counts, extra: 1 }), counts);
+  assert.throws(() => readTaskCounts({ ...counts, overdue: undefined }), isUnknownShape);
 });
 
 test("reads habits", () => {

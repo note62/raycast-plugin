@@ -43,7 +43,7 @@ export interface NamedNote extends Linked {
 
 export interface Task extends Linked {
   id: string;
-  noteTitle: string;
+  noteTitle?: string;
   line: number;
   /** `open`, `in-progress`, `done`, `cancelled` or `postponed`. */
   state: string;
@@ -68,11 +68,30 @@ export interface Habit extends Linked {
   hint?: string;
 }
 
+/** The tasks of the day `today`, `YYYY-MM-DD`. */
+export interface TaskCounts {
+  today: string;
+  /** Without the overdue ones. */
+  dueToday: number;
+  overdue: number;
+  doneToday: number;
+}
+
 export const readSearch = (value: unknown): Page<SearchHit> => readPage(new Fields(value, ""), readHit);
 export const readRecentNotes = (value: unknown): Page<NamedNote> => readPage(new Fields(value, ""), readNamedNote);
 export const readFavorites = readRecentNotes;
 export const readTasks = (value: unknown): DayPage<Task> => readDayPage(value, readTask);
 export const readHabits = (value: unknown): DayPage<Habit> => readDayPage(value, readHabit);
+
+export function readTaskCounts(value: unknown): TaskCounts {
+  const counts = new Fields(value, "");
+  return {
+    today: counts.string("today"),
+    dueToday: counts.number("dueToday"),
+    overdue: counts.number("overdue"),
+    doneToday: counts.number("doneToday"),
+  };
+}
 
 const readHit = (item: Fields): SearchHit => ({
   ...readLinked(item),
@@ -94,12 +113,12 @@ const readNamedNote = (item: Fields): NamedNote => ({
 const readTask = (item: Fields): Task => ({
   ...readLinked(item),
   id: item.string("id"),
-  noteTitle: item.string("noteTitle"),
   line: item.number("line"),
   state: item.string("state"),
   text: item.string("text"),
   group: item.string("group"),
   tags: item.strings("tags"),
+  ...item.optional("noteTitle", "string"),
   ...item.optional("due", "string"),
   ...item.optional("priority", "string"),
   ...item.optional("done", "string"),
