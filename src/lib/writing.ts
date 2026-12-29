@@ -1,5 +1,5 @@
 import { Note62Error, type Call } from "./client.ts";
-import { readDailyNote, readWriteResult, type DailyNote, type Task } from "./shapes.ts";
+import { readDailyNote, readTaskCounts, readWriteResult, type DailyNote, type Task } from "./shapes.ts";
 
 /** `get_daily_note` also sends the text of the note. Nothing here needs it, so only one character is asked for. */
 export const DAILY_NOTE_ARGUMENTS = { max_characters: 1 };
@@ -36,8 +36,12 @@ type Named = Pick<Task, "id" | "text">;
 export const completeTask = (call: Call, { id, text }: Named) =>
   write(call, "complete_task", { id, expected_text: text });
 
-/** `today` is the day of Note62, from the list of tasks. A time of the task stays. */
-export function moveToTomorrow(call: Call, { id, text, due }: Named & Pick<Task, "due">, today: string) {
+/**
+ * The day is asked for right before the write: a list that stayed open over midnight still has yesterday. A time of the
+ * task stays.
+ */
+export async function moveToTomorrow(call: Call, { id, text, due }: Named & Pick<Task, "due">) {
+  const { today } = await call("count_tasks", {}, readTaskCounts);
   const time = due?.slice(11);
   const day = dayAfter(today);
   return write(call, "update_task", { id, expected_text: text, due: time ? `${day} ${time}` : day });
@@ -66,6 +70,14 @@ export const createNote = (call: Call, title: string, content: string) =>
   write(call, "create_note", { title: title.trim(), content });
 
 export const capture = (call: Call, text: string) => write(call, "capture", { text });
+
+/** Whether a form still holds what was sent, so that nothing typed meanwhile is cleared. */
+export function sameValues<Values extends object>(sent: Values, now: Values): boolean {
+  const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+  return Object.keys({ ...sent, ...now }).every(
+    (key) => comparable(sent[key as keyof Values]) === comparable(now[key as keyof Values]),
+  );
+}
 
 /** `#home, work` and `home work` are the same two tags. */
 export function parseTags(text: string): string[] {

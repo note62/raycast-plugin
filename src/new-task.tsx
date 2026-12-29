@@ -1,8 +1,9 @@
 import { Action, ActionPanel, Form, Icon, type LaunchProps } from "@raycast/api";
 import { useForm } from "@raycast/utils";
+import { useRef } from "react";
 import { callNote62 } from "./components/call-note62.ts";
 import { runWrite } from "./components/run-write.ts";
-import { addTask, localDay } from "./lib/writing.ts";
+import { addTask, localDay, sameValues } from "./lib/writing.ts";
 
 interface Values {
   text: string;
@@ -13,19 +14,26 @@ interface Values {
 
 /** A new task in the note of tasks in the Inbox. */
 export default function NewTask({ draftValues }: LaunchProps<{ draftValues: Values }>) {
-  const { handleSubmit, itemProps, reset, focus } = useForm<Values>({
+  // What the form holds now; `onSubmit` sees only what was sent.
+  const latest = useRef<Values>(undefined);
+  const { handleSubmit, itemProps, values, reset, focus } = useForm<Values>({
     initialValues: draftValues,
     validation: { text: (value) => (value?.trim() ? undefined : "Write the task") },
-    onSubmit: async ({ text, due, priority, tags }) => {
+    onSubmit: async (sent) => {
+      const { text, due, priority, tags } = sent;
       const task = { text, priority, tags, due: due ? localDay(due) : undefined };
       const titles = { failure: "The task was not added", success: "Task Added" };
       // After a failure the form stays as it is.
       if (!(await runWrite("new-task", titles, () => addTask(callNote62, task)))) return false;
-      reset({ text: "", due: null, priority: "", tags: "" });
-      focus("text");
+      // Something typed while the write ran stays.
+      if (latest.current && sameValues(sent, latest.current)) {
+        reset({ text: "", due: null, priority: "", tags: "" });
+        focus("text");
+      }
       return true;
     },
   });
+  latest.current = values;
   return (
     <Form
       enableDrafts

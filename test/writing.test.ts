@@ -12,6 +12,7 @@ import {
   moveToTomorrow,
   openDailyNote,
   parseTags,
+  sameValues,
   uncheckHabit,
   writeFailureMessage,
 } from "../src/lib/writing.ts";
@@ -21,6 +22,8 @@ const callAt =
   (port: number): Call =>
   (tool, args, read) =>
     callTool({ port: String(port), token: TOKEN }, tool, args, read);
+
+const counts = (today: string) => ({ today, dueToday: 0, overdue: 0, doneToday: 0 });
 
 const link = "note62://open?vault=00000000-0000-4000-8000-000000000001&note=sample-1";
 
@@ -50,13 +53,12 @@ test("a proposal is not saved and an unknown outcome is a failure", async () => 
 });
 
 test("every write is one call with only what it needs", async () => {
-  await withServer(toolResult({ outcome: "applied" }), async (port, received) => {
+  await withServer(toolResult({ outcome: "applied", ...counts("2026-12-31") }), async (port, received) => {
     const call = callAt(port);
     const task = { id: "t1", text: "Buy flour" };
     await uncheckHabit(call, "Habits/Stretch.md");
     await completeTask(call, task);
-    await moveToTomorrow(call, { ...task, due: "2026-01-02 08:30" }, "2026-12-31");
-    await moveToTomorrow(call, task, "2026-02-28");
+    await moveToTomorrow(call, { ...task, due: "2026-01-02 08:30" });
     await addTask(call, { text: " Buy flour ", due: "2026-01-02", priority: "", tags: "#shop, home" });
     await capture(call, "A thought");
     await createNote(call, " Bread ", "Flour");
@@ -65,8 +67,8 @@ test("every write is one call with only what it needs", async () => {
       [
         ["unlog_habit", { path: "Habits/Stretch.md" }],
         ["complete_task", { id: "t1", expected_text: "Buy flour" }],
+        ["count_tasks", {}],
         ["update_task", { id: "t1", expected_text: "Buy flour", due: "2027-01-01 08:30" }],
-        ["update_task", { id: "t1", expected_text: "Buy flour", due: "2026-03-01" }],
         ["add_task", { text: "Buy flour", due: "2026-01-02", tags: ["shop", "home"] }],
         ["capture", { text: "A thought" }],
         ["create_note", { title: "Bread", content: "Flour" }],
@@ -124,4 +126,11 @@ test("the message of a failed write says what to do", async () => {
   });
   assert.match(writeFailureMessage(new Note62Error("timeout", "x")), /Check whether/);
   assert.equal(writeFailureMessage(new Note62Error("refused", "Reason")), "Reason");
+});
+
+test("a form is cleared only when it still holds what was sent", () => {
+  const sent = { text: "a", due: new Date("2026-01-02T12:00:00Z") };
+  assert.equal(sameValues(sent, { text: "a", due: new Date("2026-01-02T12:00:00Z") }), true);
+  assert.equal(sameValues(sent, { ...sent, text: "a b" }), false);
+  assert.equal(sameValues(sent, { ...sent, due: new Date("2026-01-03T12:00:00Z") }), false);
 });
