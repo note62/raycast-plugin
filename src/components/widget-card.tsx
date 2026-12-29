@@ -21,7 +21,7 @@ export function useCard<T>(tool: string, args: Record<string, unknown>, read: (s
   const { data, error, isLoading, revalidate } = usePromise(() => callNote62(tool, args, read), [], {
     onError: () => {},
   });
-  return { data: error ? undefined : data, error, isLoading, reload: () => void revalidate() };
+  return { data: error ? undefined : data, error, isLoading, reload: async () => void (await revalidate()) };
 }
 
 /** The text of a card without items: nothing to show, or why there is nothing. */

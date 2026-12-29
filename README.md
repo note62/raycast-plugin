@@ -21,16 +21,20 @@ Enter opens the note in Note62. A note that has no ID yet has no link and cannot
 
 Raycast 2.16 or newer shows them in Root Search. Add them in Manage Widgets.
 
-| Widget             | What it shows                                        | A click                    |
-| ------------------ | ---------------------------------------------------- | -------------------------- |
-| Tasks for Today    | The overdue tasks first, then the ones for today     | opens the note of the task |
-| Favorites          | Your favorites, in the order of the app              | opens the note             |
-| Recent Notes       | The notes you edited last                            | opens the note             |
-| Summary of the Day | How many tasks are for today, overdue and done today | opens Tasks                |
+| Widget             | What it shows                                            | A click                                      |
+| ------------------ | -------------------------------------------------------- | -------------------------------------------- |
+| Tasks for Today    | The overdue tasks first, then the ones for today         | opens the note of the task                   |
+| Habits             | Your habits as rings, the ones that wait for today first | checks today; a checked habit opens its note |
+| Favorites          | Your favorites, in the order of the app                  | opens the note                               |
+| Recent Notes       | The notes you edited last                                | opens the note                               |
+| Summary of the Day | How many tasks are for today, overdue and done today     | opens Tasks                                  |
+| Daily Note         | Whether the note of today exists                         | opens it, or creates it and opens it         |
 
 A widget changes nothing when it loads. When Note62 is not running or the token is not valid, the card says so and Enter leads to the fix.
 
-For now the extension only reads. Writing (new notes, quick capture, ticking tasks and habits) comes next.
+Only two clicks write: checking a habit and creating the daily note. They need writing to be allowed in the settings of Note62, under Agent. When a write fails, a message says why and the card shows what is really saved.
+
+The commands only read for now. Writing in them (new notes, quick capture, ticking tasks and habits) comes next.
 
 ## Setup
 
