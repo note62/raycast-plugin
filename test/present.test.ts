@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { folderOf, groupTitle, inSections, isOverdue, snippetMarkdown } from "../src/lib/present.ts";
+import { folderOf, groupTitle, inSections, isOverdue, shortDue, snippetMarkdown } from "../src/lib/present.ts";
 
 test("a snippet keeps the marks of the match and nothing else of Markdown", () => {
   assert.equal(snippetMarkdown("a **loaf** of bread"), "a **loaf** of bread");
@@ -40,4 +40,12 @@ test("only an open task before today is overdue", () => {
   assert.ok(!isOverdue({ due: "2026-01-02 01:00", state: "open" }, "2026-01-02"));
   assert.ok(!isOverdue({ due: "2026-01-01", state: "done" }, "2026-01-02"));
   assert.ok(!isOverdue({ state: "open" }, "2026-01-02"));
+});
+
+test("a card shows the time of today and the day of another day", () => {
+  assert.equal(shortDue("2026-01-02 08:30", "2026-01-02", "en-US"), "08:30");
+  assert.equal(shortDue("2026-01-02", "2026-01-02", "en-US"), undefined);
+  assert.equal(shortDue("2026-01-01 23:00", "2026-01-02", "en-US"), "Jan 1");
+  assert.equal(shortDue(undefined, "2026-01-02", "en-US"), undefined);
+  assert.equal(shortDue("someday", "2026-01-02", "en-US"), "someday");
 });

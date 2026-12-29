@@ -17,7 +17,20 @@ Search your [Note62](https://github.com/note62/note62) notes and see your favori
 
 Enter opens the note in Note62. A note that has no ID yet has no link and cannot be opened from Raycast; Note62 gives it one with its next change.
 
-For now the commands only read. Writing (new notes, quick capture, ticking tasks and habits) comes next.
+## Widgets
+
+Raycast 2.16 or newer shows them in Root Search. Add them in Manage Widgets.
+
+| Widget             | What it shows                                        | A click                    |
+| ------------------ | ---------------------------------------------------- | -------------------------- |
+| Tasks for Today    | The overdue tasks first, then the ones for today     | opens the note of the task |
+| Favorites          | Your favorites, in the order of the app              | opens the note             |
+| Recent Notes       | The notes you edited last                            | opens the note             |
+| Summary of the Day | How many tasks are for today, overdue and done today | opens Tasks                |
+
+A widget changes nothing when it loads. When Note62 is not running or the token is not valid, the card says so and Enter leads to the fix.
+
+For now the extension only reads. Writing (new notes, quick capture, ticking tasks and habits) comes next.
 
 ## Setup
 
@@ -29,7 +42,8 @@ For now the commands only read. Writing (new notes, quick capture, ticking tasks
 
 - The extension talks only to Note62 on the same Mac, at `127.0.0.1`. It reads neither the files of the vault nor its index.
 - Locked notes and excluded folders are never in the answers of Note62.
-- The token is kept by Raycast as a password. Notes are only in memory while a command is open; the extension writes none of them to the disk.
+- The token is kept by Raycast as a password. What a command shows is only in memory while it is open; the extension writes none of it to the disk.
+- **Widgets are different:** Raycast keeps the last card of each widget on the disk to show it right away. A card has the names of notes or the texts of tasks, never the text of a note. It is replaced at the next refresh (5 to 15 minutes), also when Note62 does not answer. If you do not want that, do not add the widget.
 - The preview shows plain text, so an image or a link in a note loads nothing from the web.
 
 ## Development

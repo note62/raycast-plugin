@@ -67,6 +67,32 @@
       "mode": "view"
     }
   ],
+  "widgets": [
+    {
+      "name": "tasks-today",
+      "title": "Tasks for Today",
+      "description": "The overdue tasks first, then the tasks for today. A click opens the note of the task.",
+      "interval": "5m"
+    },
+    {
+      "name": "favorite-notes",
+      "title": "Favorites",
+      "description": "Your favorite notes. A click opens the note.",
+      "interval": "15m"
+    },
+    {
+      "name": "edited-notes",
+      "title": "Recent Notes",
+      "description": "The notes you edited last. A click opens the note.",
+      "interval": "15m"
+    },
+    {
+      "name": "day-summary",
+      "title": "Summary of the Day",
+      "description": "How many tasks are for today, overdue and done. A click opens the tasks.",
+      "interval": "5m"
+    }
+  ],
   "dependencies": {
     "@raycast/api": "^2.18.1",
     "@raycast/utils": "^2.3.3"

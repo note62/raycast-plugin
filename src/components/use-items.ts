@@ -1,8 +1,7 @@
-import { getPreferenceValues } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import { useRef } from "react";
-import { callTool } from "../lib/client.ts";
 import type { Page } from "../lib/shapes.ts";
+import { callNote62 } from "./call-note62.ts";
 
 /**
  * The items of a tool that answers in pages. They are only in memory: nothing of the vault is written to the disk,
@@ -18,9 +17,8 @@ export function useItems<Item>(
   const { data, error, isLoading, pagination, revalidate } = usePromise(
     (name: string, argumentsJSON: string) =>
       async ({ cursor }: { cursor?: string }) => {
-        const { port, token } = getPreferenceValues<Preferences>();
-        const connection = { port: port || "47262", token, signal: abortable.current?.signal };
-        const page = await callTool(connection, name, { ...JSON.parse(argumentsJSON), cursor }, read);
+        const pageArguments = { ...JSON.parse(argumentsJSON), cursor };
+        const page = await callNote62(name, pageArguments, read, abortable.current?.signal);
         return { data: page.items, hasMore: page.nextCursor !== undefined, cursor: page.nextCursor };
       },
     // As text, so that a new object with the same arguments is not a new call.
