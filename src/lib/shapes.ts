@@ -1,8 +1,8 @@
 /**
  * The shapes of the structured answers of Note62, interface version 1. This is the only file that knows them.
  *
- * The app may add fields and values, so unknown fields are left out and `kind` stays a plain string. A field that is
- * missing or has another type is an error: nothing is guessed.
+ * The app may add fields and values, so unknown fields are left out and `state`, `group` and `priority` stay plain
+ * strings. A field that is missing or has another type is an error: nothing is guessed.
  */
 import { isObject, unknownShape } from "./client.ts";
 
@@ -11,11 +11,25 @@ export interface Page<Item> {
   nextCursor?: string;
 }
 
+/** A page whose items are relative to a day, `YYYY-MM-DD`. */
+export interface DayPage<Item> extends Page<Item> {
+  today: string;
+}
+
 interface Linked {
   /** The path in the vault. */
   path: string;
   /** The `note62://open` link. A note without a stable ID has none. */
   link?: string;
+}
+
+export interface SearchHit extends Linked {
+  title: string;
+  /** The text around the match, with the match in `**bold**`. */
+  snippet: string;
+  modified?: string;
+  line?: number;
+  attachment?: string;
 }
 
 export interface NamedNote extends Linked {
@@ -27,8 +41,47 @@ export interface NamedNote extends Linked {
   kind?: string;
 }
 
+export interface Task extends Linked {
+  id: string;
+  noteTitle: string;
+  line: number;
+  /** `open`, `in-progress`, `done`, `cancelled` or `postponed`. */
+  state: string;
+  text: string;
+  group: string;
+  tags: string[];
+  /** `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. */
+  due?: string;
+  /** `low`, `medium` or `high`. */
+  priority?: string;
+  done?: string;
+}
+
+export interface Habit extends Linked {
+  name: string;
+  goal: string;
+  /** `done`, `done-today`, `open`, `urgent`, `missed` or `unreadable-goal`. */
+  state: string;
+  checkedToday: boolean;
+  plannedToday: boolean;
+  progress?: { done: number; target: number };
+  hint?: string;
+}
+
+export const readSearch = (value: unknown): Page<SearchHit> => readPage(new Fields(value, ""), readHit);
 export const readRecentNotes = (value: unknown): Page<NamedNote> => readPage(new Fields(value, ""), readNamedNote);
 export const readFavorites = readRecentNotes;
+export const readTasks = (value: unknown): DayPage<Task> => readDayPage(value, readTask);
+export const readHabits = (value: unknown): DayPage<Habit> => readDayPage(value, readHabit);
+
+const readHit = (item: Fields): SearchHit => ({
+  ...readLinked(item),
+  title: item.string("title"),
+  snippet: item.string("snippet"),
+  ...item.optional("modified", "string"),
+  ...item.optional("line", "number"),
+  ...item.optional("attachment", "string"),
+});
 
 const readNamedNote = (item: Fields): NamedNote => ({
   ...readLinked(item),
@@ -37,6 +90,34 @@ const readNamedNote = (item: Fields): NamedNote => ({
   ...item.optional("modified", "string"),
   ...item.optional("kind", "string"),
 });
+
+const readTask = (item: Fields): Task => ({
+  ...readLinked(item),
+  id: item.string("id"),
+  noteTitle: item.string("noteTitle"),
+  line: item.number("line"),
+  state: item.string("state"),
+  text: item.string("text"),
+  group: item.string("group"),
+  tags: item.strings("tags"),
+  ...item.optional("due", "string"),
+  ...item.optional("priority", "string"),
+  ...item.optional("done", "string"),
+});
+
+function readHabit(item: Fields): Habit {
+  const progress = item.object("progress");
+  return {
+    ...readLinked(item),
+    name: item.string("name"),
+    goal: item.string("goal"),
+    state: item.string("state"),
+    checkedToday: item.boolean("checkedToday"),
+    plannedToday: item.boolean("plannedToday"),
+    ...(progress && { progress: { done: progress.number("done"), target: progress.number("target") } }),
+    ...item.optional("hint", "string"),
+  };
+}
 
 function readLinked(item: Fields): Linked {
   const { link } = item.optional("link", "string");
@@ -50,8 +131,15 @@ function readPage<Item>(page: Fields, readItem: (item: Fields) => Item): Page<It
   return { items, ...page.optional("nextCursor", "string") };
 }
 
+function readDayPage<Item>(value: unknown, readItem: (item: Fields) => Item): DayPage<Item> {
+  const page = new Fields(value, "");
+  return { ...readPage(page, readItem), today: page.string("today") };
+}
+
 interface Types {
   string: string;
+  number: number;
+  boolean: boolean;
 }
 
 /** The fields of one object. An error names the place of the field, never its value. */
@@ -73,10 +161,30 @@ class Fields {
     return this.required(key, "string");
   }
 
+  number(key: string): number {
+    return this.required(key, "number");
+  }
+
+  boolean(key: string): boolean {
+    return this.required(key, "boolean");
+  }
+
   array(key: string): unknown[] {
     const value = this.values[key];
     if (!Array.isArray(value)) throw unknownShape(this.at(key));
     return value;
+  }
+
+  strings(key: string): string[] {
+    return this.array(key).map((value) => {
+      if (typeof value !== "string") throw unknownShape(this.at(key));
+      return value;
+    });
+  }
+
+  object(key: string): Fields | undefined {
+    const value = this.values[key];
+    return value === undefined ? undefined : new Fields(value, this.at(key));
   }
 
   /** The field as an object to spread: empty when the answer does not have it. */

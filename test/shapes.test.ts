@@ -1,11 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { callTool, Note62Error } from "../src/lib/client.ts";
-import { readFavorites, readRecentNotes } from "../src/lib/shapes.ts";
+import { readFavorites, readHabits, readRecentNotes, readSearch, readTasks } from "../src/lib/shapes.ts";
 import { TOKEN, toolResult, withServer } from "./server.ts";
 
 const link = "note62://open?vault=00000000-0000-4000-8000-000000000001&note=sample-1";
 const note = { path: "Samples/Bread.md", title: "Bread", name: "Bread" };
+
+const task = {
+  id: "t1",
+  path: note.path,
+  noteTitle: "Bread",
+  line: 3,
+  state: "open",
+  text: "Buy flour",
+  group: "overdue",
+  tags: ["shop"],
+};
+const habit = {
+  path: "Habits/Stretch.md",
+  name: "Stretch",
+  goal: "daily",
+  state: "open",
+  checkedToday: false,
+  plannedToday: true,
+};
 
 const isUnknownShape = (error: unknown) => error instanceof Note62Error && error.kind === "unknown-shape";
 
@@ -14,6 +33,30 @@ test("reads recent notes and favorites", () => {
   assert.deepEqual(readRecentNotes({ items: [note, full] }), { items: [note, full] });
   const file = { path: "Samples/Plan.csv", title: "Plan", name: "Plan", kind: "file" };
   assert.deepEqual(readFavorites({ items: [file], nextCursor: "o20" }), { items: [file], nextCursor: "o20" });
+});
+
+test("reads search results", () => {
+  const hit = { path: note.path, title: "Bread", snippet: "a **loaf** of" };
+  const full = { ...hit, modified: "2026-01-02T03:04:05Z", line: 4, attachment: "Samples/scan.pdf", link };
+  assert.deepEqual(readSearch({ items: [hit, full] }), { items: [hit, full] });
+  assert.throws(() => readSearch({ items: [{ ...hit, snippet: undefined }] }), isUnknownShape);
+});
+
+test("reads tasks", () => {
+  const today = "2026-01-02";
+  const full = { ...task, state: "new-state", due: "2026-01-02 08:30", priority: "high", done: "2026-01-03", link };
+  assert.deepEqual(readTasks({ today, items: [task, full] }), { today, items: [task, full] });
+  assert.throws(() => readTasks({ items: [] }), isUnknownShape);
+  assert.throws(() => readTasks({ today, items: [{ ...task, line: "3" }] }), isUnknownShape);
+  assert.throws(() => readTasks({ today, items: [{ ...task, tags: [1] }] }), isUnknownShape);
+});
+
+test("reads habits", () => {
+  const today = "2026-01-02";
+  const full = { ...habit, progress: { done: 1, target: 3 }, hint: "Write a goal", link };
+  assert.deepEqual(readHabits({ today, items: [habit, full] }).items, [habit, full]);
+  assert.throws(() => readHabits({ today, items: [{ ...habit, progress: 1 }] }), isUnknownShape);
+  assert.throws(() => readHabits({ today, items: [{ ...habit, checkedToday: "no" }] }), isUnknownShape);
 });
 
 test("ignores fields and values it does not know", () => {
