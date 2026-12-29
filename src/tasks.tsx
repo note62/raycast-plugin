@@ -29,7 +29,7 @@ const STATE_ICONS: Record<string, Icon> = {
 /** The tasks with the one thing that depends on the day of the page. */
 function readTaskItems(value: unknown) {
   const { today, items, nextCursor } = readTasks(value);
-  return { items: items.map((task) => ({ ...task, today, overdue: isOverdue(task, today) })), nextCursor };
+  return { items: items.map((task) => ({ ...task, overdue: isOverdue(task, today) })), nextCursor };
 }
 
 export default function Tasks() {
@@ -73,7 +73,7 @@ export default function Tasks() {
 }
 
 /** A task that is done or cancelled has nothing to change here. */
-function TaskActions({ task, reload }: { task: Task & { today: string }; reload: () => void }) {
+function TaskActions({ task, reload }: { task: Task; reload: () => void }) {
   if (task.state === "done" || task.state === "cancelled") return null;
   // The list is read again in any case, so it shows what is really saved.
   const complete = async () => {
@@ -83,7 +83,7 @@ function TaskActions({ task, reload }: { task: Task & { today: string }; reload:
   };
   const move = async () => {
     const titles = { failure: "The task was not moved", success: "Moved to Tomorrow" };
-    await runWrite(`task:${task.id}`, titles, () => moveToTomorrow(callNote62, task, task.today));
+    await runWrite(`task:${task.id}`, titles, () => moveToTomorrow(callNote62, task));
     reload();
   };
   return (

@@ -1,8 +1,9 @@
 import { Action, ActionPanel, Form, Icon, type LaunchProps } from "@raycast/api";
 import { useForm } from "@raycast/utils";
+import { useRef } from "react";
 import { callNote62 } from "./components/call-note62.ts";
 import { runWrite } from "./components/run-write.ts";
-import { createNote } from "./lib/writing.ts";
+import { createNote, sameValues } from "./lib/writing.ts";
 
 interface Values {
   title: string;
@@ -11,17 +12,24 @@ interface Values {
 
 /** A new note in the Inbox. Note62 chooses the file name; a name that is taken gets a number. */
 export default function NewNote({ draftValues }: LaunchProps<{ draftValues: Values }>) {
-  const { handleSubmit, itemProps, reset, focus } = useForm<Values>({
+  // What the form holds now; `onSubmit` sees only what was sent.
+  const latest = useRef<Values>(undefined);
+  const { handleSubmit, itemProps, values, reset, focus } = useForm<Values>({
     initialValues: draftValues,
     validation: { title: (value) => (value?.trim() ? undefined : "Give the note a title") },
-    onSubmit: async ({ title, content }) => {
+    onSubmit: async (sent) => {
+      const { title, content } = sent;
       const titles = { failure: "The note was not created", success: "Note Created" };
       if (!(await runWrite("new-note", titles, () => createNote(callNote62, title, content)))) return false;
-      reset({ title: "", content: "" });
-      focus("title");
+      // Something typed while the write ran stays.
+      if (latest.current && sameValues(sent, latest.current)) {
+        reset({ title: "", content: "" });
+        focus("title");
+      }
       return true;
     },
   });
+  latest.current = values;
   return (
     <Form
       enableDrafts
