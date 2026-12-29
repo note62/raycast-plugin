@@ -1,9 +1,17 @@
 # Note62 for Raycast
 
-Search your [Note62](https://github.com/note62/note62) notes and see your favorites, tasks and habits without leaving the keyboard.
+Search and open your [Note62](https://github.com/note62/note62) notes, capture tasks and thoughts, check habits, and write journal entries without leaving the keyboard.
 
-> [!NOTE]
-> The extension is in development and not in the Raycast Store yet. It needs a version of Note62 with the structured interface (`interfaceVersion` 1), which is being added to the app.
+You need the Note62 app on the same Mac, in a version whose settings have **Clients with Their Own Token**, and the app has to run while you use the extension.
+
+## Setup
+
+1. Open Note62 and open a vault.
+2. In the settings of Note62, under **Agent**, turn on **Enable MCP Server for External Agents**.
+3. Under **Clients with Their Own Token**, type `Raycast` and click **Add**.
+4. Click **Copy Token** and paste the token into the settings of the extension. Change the port only if you changed it in Note62 (the default is 47262).
+
+To write from Raycast too, turn on **Agent may write through MCP** in the same place. The switch also applies to the agent in Note62 and to your other external agents. For journals there is one more permission, see [Journals](#journals).
 
 ## Commands
 
@@ -41,7 +49,7 @@ Only two clicks write: checking a habit and creating the daily note. A failed wr
 
 ## Writing
 
-Besides the commands above, Tasks can complete a task or move it to tomorrow, and Habits can check today or undo it. Writing needs to be allowed in the settings of Note62, under Agent.
+Besides the commands above, Tasks can complete a task or move it to tomorrow, and Habits can check today or undo it. Writing needs to be allowed in Note62, see [Setup](#setup).
 
 - A write is sent once and is never repeated by itself. After a failure what you typed stays in the form.
 - When Note62 keeps a change as a proposal, it says that the change waits for your approval: it is not saved yet.
@@ -55,12 +63,6 @@ An entry of a locked journal is stored encrypted. When Note62 cannot do that, it
 ## AI tools
 
 Raycast AI can search and read notes, list tasks, habits and journals, add a note, a task or a journal entry, and complete a task. Every tool that writes asks for your confirmation first. The answers of these tools, including the text of notes and the names of journals, go to the AI model that Raycast uses, so use them only for what you are willing to send there. A change that waits for your approval in Note62 is reported as waiting, not as saved.
-
-## Setup
-
-1. Open Note62 on this Mac and open a vault.
-2. In the settings of Note62, under Agent, turn on the MCP server and create a token for Raycast.
-3. Paste the token into the settings of the extension. Change the port only if you changed it in Note62 (the default is 47262).
 
 ## Privacy
 
