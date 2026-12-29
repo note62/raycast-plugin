@@ -78,3 +78,16 @@ test("an unreadable note is an error", async () => {
     assert.rejects(ai.readNote(call, { path: "A.md" }), Note62Error),
   );
 });
+
+test("a journal entry is confirmed with the name of the journal and sent once", async () => {
+  const journals = { items: [{ id: "j1", name: "Sample", state: "locked" }] };
+  await run(toolResult(journals), async (call) => {
+    const info = await ai.journalEntryInfo(call, { journal: "j1", text: "synthetic" });
+    assert.deepEqual(info[0], { name: "Journal", value: "Sample" });
+    await assert.rejects(ai.journalEntryInfo(call, { journal: "other", text: "synthetic" }), /not found/);
+  });
+  const sent = await run(toolResult({ outcome: "applied" }), (call) =>
+    ai.addJournalEntry(call, { journal: "j1", text: "synthetic" }),
+  );
+  assert.deepEqual(sent, [{ name: "add_journal_entry", arguments: { journal: "j1", text: "synthetic" } }]);
+});

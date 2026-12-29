@@ -4,7 +4,7 @@
  */
 import type { Call } from "./client.ts";
 import { readAllPages } from "./pages.ts";
-import { readHabits, readNoteText, readSearch, readTasks } from "./shapes.ts";
+import { readHabits, readJournals, readNoteText, readSearch, readTasks } from "./shapes.ts";
 import * as writing from "./writing.ts";
 
 const SEARCH_LIMIT = 20;
@@ -30,6 +30,22 @@ export const listTasks = (call: Call, { view, cursor }: { view?: string; cursor?
   call("list_tasks", { view: view || "today", limit: TASK_LIMIT, ...(cursor && { cursor }) }, readTasks);
 
 export const listHabits = (call: Call) => readAllPages(call, "list_habits", readHabits);
+
+export const listJournals = (call: Call) => readAllPages(call, "list_journals", readJournals);
+
+export const addJournalEntry = (call: Call, entry: writing.NewJournalEntry) =>
+  report(() => writing.addJournalEntry(call, entry));
+
+/** The journal is shown by its name: the id says nothing to the person. */
+export async function journalEntryInfo(call: Call, { journal, text, date }: writing.NewJournalEntry) {
+  const found = (await listJournals(call)).find((item) => item.id === journal);
+  if (!found) throw new Error("Journal not found. List the journals again.");
+  return [
+    { name: "Journal", value: found.name },
+    { name: "Day", value: date || "Today" },
+    { name: "Entry", value: text },
+  ];
+}
 
 export const addNote = (call: Call, { title, content }: { title: string; content: string }) =>
   report(() => writing.createNote(call, title, content));

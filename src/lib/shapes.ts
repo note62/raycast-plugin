@@ -98,11 +98,24 @@ export interface NoteText extends Linked {
   nextStartCharacter?: number;
 }
 
+export interface Journal {
+  id: string;
+  name: string;
+  /** `open`, `closed` (not to be read by programs) or `locked` (encrypted). */
+  state: string;
+}
+
 export interface WriteResult {
   /** `applied`, `unchanged` or `proposed`: only the first two mean that the vault has the change. */
   outcome: string;
 }
 
+export const readJournals = (value: unknown): Page<Journal> =>
+  readPage(new Fields(value, ""), (item) => ({
+    id: item.string("id"),
+    name: item.string("name"),
+    state: item.string("state"),
+  }));
 export const readSearch = (value: unknown): Page<SearchHit> => readPage(new Fields(value, ""), readHit);
 export const readRecentNotes = (value: unknown): Page<NamedNote> => readPage(new Fields(value, ""), readNamedNote);
 export const readFavorites = readRecentNotes;
