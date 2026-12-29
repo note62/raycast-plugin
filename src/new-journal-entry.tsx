@@ -1,12 +1,13 @@
 import { Action, ActionPanel, Form, Icon, List } from "@raycast/api";
-import { useForm } from "@raycast/utils";
-import { useRef } from "react";
+import { usePromise } from "@raycast/utils";
 import { callNote62 } from "./components/call-note62.ts";
 import { EmptyState } from "./components/empty-state.tsx";
-import { runWrite } from "./components/run-write.ts";
-import { useItems } from "./components/use-items.ts";
+import { FailureActions } from "./components/failure-actions.tsx";
+import { useWriteForm } from "./components/use-write-form.ts";
+import { JOURNALS_HINT } from "./lib/failures.ts";
+import { readAllPages } from "./lib/pages.ts";
 import { readJournals } from "./lib/shapes.ts";
-import { addJournalEntry, localDay, sameValues } from "./lib/writing.ts";
+import { addJournalEntry, localDay } from "./lib/writing.ts";
 
 interface Values {
   journal: string;
@@ -19,32 +20,43 @@ interface Values {
  * draft would keep it readable on the disk.
  */
 export default function NewJournalEntry() {
-  const { items, error, isLoading, reload } = useItems("list_journals", {}, readJournals);
-  const latest = useRef<Values>(undefined);
-  const { handleSubmit, itemProps, values, reset, focus } = useForm<Values>({
+  const { data, error, isLoading, revalidate } = usePromise(
+    () => readAllPages(callNote62, "list_journals", readJournals),
+    [],
+    // The failure is shown instead of the form.
+    { onError: () => {} },
+  );
+  const { handleSubmit, itemProps } = useWriteForm<Values>({
+    name: "new-journal-entry",
+    failure: "The entry was not saved",
+    success: "Entry Saved",
+    write: ({ journal, text, date }) =>
+      addJournalEntry(callNote62, { journal, text, date: date ? localDay(date) : undefined }),
+    next: ({ journal }) => ({ journal, text: "", date: null }),
+    first: "text",
     validation: {
       journal: (value) => (value ? undefined : "Choose a journal"),
       text: (value) => (value?.trim() ? undefined : "Write the entry"),
     },
-    onSubmit: async (sent) => {
-      const entry = { journal: sent.journal, text: sent.text, date: sent.date ? localDay(sent.date) : undefined };
-      const titles = { failure: "The entry was not saved", success: "Entry Saved" };
-      if (!(await runWrite("new-journal-entry", titles, () => addJournalEntry(callNote62, entry)))) return false;
-      // Something typed while the write ran stays.
-      if (latest.current && sameValues(sent, latest.current)) {
-        reset({ journal: sent.journal, text: "", date: null });
-        focus("text");
-      }
-      return true;
-    },
   });
-  latest.current = values;
-  if (error)
+
+  if (error || data?.length === 0) {
+    const reload = () => void revalidate();
     return (
-      <List>
-        <EmptyState error={error} reload={reload} title="No Journals" />
+      <List isLoading={isLoading}>
+        {error ? (
+          <EmptyState error={error} reload={reload} title="" />
+        ) : (
+          <List.EmptyView
+            icon={Icon.Book}
+            title="No Journals"
+            description={JOURNALS_HINT}
+            actions={<FailureActions reload={reload} />}
+          />
+        )}
       </List>
     );
+  }
   return (
     <Form
       isLoading={isLoading}
@@ -54,13 +66,13 @@ export default function NewJournalEntry() {
         </ActionPanel>
       }
     >
-      <Form.Dropdown title="Journal" {...itemProps.journal}>
-        {items.map((journal) => (
-          <Form.Dropdown.Item key={journal.id} value={journal.id} title={journal.name} />
+      <Form.Dropdown title="Journal" info={JOURNALS_HINT} {...itemProps.journal}>
+        {data?.map(({ id, name }) => (
+          <Form.Dropdown.Item key={id} value={id} title={name} />
         ))}
       </Form.Dropdown>
       <Form.TextArea title="Entry" placeholder="What happened" enableMarkdown {...itemProps.text} />
-      <Form.DatePicker title="Day" type={Form.DatePicker.Type.Date} {...itemProps.date} />
+      <Form.DatePicker title="Day" info="Today when left empty" type={Form.DatePicker.Type.Date} {...itemProps.date} />
     </Form>
   );
 }

@@ -79,6 +79,21 @@ test("an unreadable note is an error", async () => {
   );
 });
 
+test("a list with only open journals says that a permission may be missing", async () => {
+  const journal = (state: string) => ({ id: state, name: "Sample", state });
+  for (const [states, hint] of [
+    [[], true],
+    [["open"], true],
+    [["open", "closed"], false],
+  ] as const) {
+    await run(toolResult({ items: states.map(journal) }), async (call) => {
+      const answer = await ai.listJournals(call);
+      assert.equal(answer.journals.length, states.length);
+      assert.equal("hint" in answer, hint);
+    });
+  }
+});
+
 test("a journal entry is confirmed with the name of the journal and sent once", async () => {
   const journals = { items: [{ id: "j1", name: "Sample", state: "locked" }] };
   await run(toolResult(journals), async (call) => {

@@ -83,11 +83,11 @@ export interface NewJournalEntry {
 export const addJournalEntry = (call: Call, { journal, text, date }: NewJournalEntry) =>
   write(call, "add_journal_entry", { journal, text, ...(date && { date }) });
 
-/** Whether a form still holds what was sent, so that nothing typed meanwhile is cleared. */
-export function sameValues<Values extends object>(sent: Values, now: Values): boolean {
+/** Whether a form did not change, so that nothing typed during a write is cleared. */
+export function sameValues<Values extends object>(before: Values, now: Values): boolean {
   const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
-  return Object.keys({ ...sent, ...now }).every(
-    (key) => comparable(sent[key as keyof Values]) === comparable(now[key as keyof Values]),
+  return Object.keys({ ...before, ...now }).every(
+    (key) => comparable(before[key as keyof Values]) === comparable(now[key as keyof Values]),
   );
 }
 
