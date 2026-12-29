@@ -9,7 +9,9 @@ import { createDailyNote, DAILY_NOTE_ARGUMENTS } from "../lib/writing.ts";
 
 /** Whether the note of today exists. A click opens it, or creates it and opens it. */
 export default function DailyNote() {
-  const { data, error, isLoading, reload } = useCard("get_daily_note", DAILY_NOTE_ARGUMENTS, readDailyNote);
+  const { data, error, isLoading, reload } = useCard(() =>
+    callNote62("get_daily_note", DAILY_NOTE_ARGUMENTS, readDailyNote),
+  );
   const card = dailyNoteCard(data, error);
 
   const create = () =>

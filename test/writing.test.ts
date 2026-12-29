@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { callTool, Note62Error } from "../src/lib/client.ts";
-import { checkHabit, createDailyNote, writeFailureMessage, type Call } from "../src/lib/writing.ts";
+import { callTool, Note62Error, type Call } from "../src/lib/client.ts";
+import { checkHabit, createDailyNote, writeFailureMessage } from "../src/lib/writing.ts";
 import { TOKEN, toolResult, withServer } from "./server.ts";
 
 const callAt =

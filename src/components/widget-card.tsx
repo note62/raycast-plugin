@@ -1,7 +1,6 @@
 import { Action, ActionPanel, Icon, launchCommand, LaunchType, open, Widget } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import { cardFailureText } from "../lib/failures.ts";
-import { callNote62 } from "./call-note62.ts";
 import { FailureActions } from "./failure-actions.tsx";
 
 /** The most items a card takes. */
@@ -17,10 +16,8 @@ export interface FullView {
  * What a card shows, read once when Raycast runs the widget. A failure drops the content, so the card that Raycast
  * keeps on the disk never has notes Note62 no longer gives.
  */
-export function useCard<T>(tool: string, args: Record<string, unknown>, read: (structuredContent: unknown) => T) {
-  const { data, error, isLoading, revalidate } = usePromise(() => callNote62(tool, args, read), [], {
-    onError: () => {},
-  });
+export function useCard<T>(load: () => Promise<T>) {
+  const { data, error, isLoading, revalidate } = usePromise(load, [], { onError: () => {} });
   return { data: error ? undefined : data, error, isLoading, reload: async () => void (await revalidate()) };
 }
 

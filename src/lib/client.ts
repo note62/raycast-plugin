@@ -30,6 +30,9 @@ export interface Connection {
   signal?: AbortSignal;
 }
 
+/** Calls a tool of Note62; the connection is already in it. */
+export type Call = <T>(tool: string, args: Record<string, unknown>, read: (value: unknown) => T) => Promise<T>;
+
 /**
  * Calls one tool of the MCP server of Note62 on this Mac and reads its `structuredContent` with `read`.
  *

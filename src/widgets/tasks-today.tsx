@@ -1,4 +1,5 @@
 import { Color, Icon, Widget } from "@raycast/api";
+import { callNote62 } from "../components/call-note62.ts";
 import {
   CARD_LIMIT,
   CardActions,
@@ -14,7 +15,9 @@ const ALL: FullView = { command: "tasks", title: "Show All Tasks" };
 
 /** The overdue tasks and the ones for today, in the order of Note62: the overdue ones first. */
 export default function TasksToday() {
-  const { data, error, isLoading, reload } = useCard("list_tasks", { view: "today", limit: CARD_LIMIT }, readTasks);
+  const { data, error, isLoading, reload } = useCard(() =>
+    callNote62("list_tasks", { view: "today", limit: CARD_LIMIT }, readTasks),
+  );
   return (
     <Widget.List
       isLoading={isLoading}

@@ -1,8 +1,5 @@
-import { Note62Error } from "./client.ts";
+import { Note62Error, type Call } from "./client.ts";
 import { readDailyNote, readWriteResult, type DailyNote } from "./shapes.ts";
-
-/** Calls a tool of Note62; the connection is already in it. */
-export type Call = <T>(tool: string, args: Record<string, unknown>, read: (value: unknown) => T) => Promise<T>;
 
 /** `get_daily_note` also sends the text of the note. Nothing here needs it, so only one character is asked for. */
 export const DAILY_NOTE_ARGUMENTS = { max_characters: 1 };

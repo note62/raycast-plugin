@@ -10,6 +10,7 @@ import {
   useCard,
   type FullView,
 } from "../components/widget-card.tsx";
+import { readAllPages } from "../lib/pages.ts";
 import { habitGauge, openHabitsFirst } from "../lib/present.ts";
 import { readHabits, type Habit } from "../lib/shapes.ts";
 import { checkHabit } from "../lib/writing.ts";
@@ -18,9 +19,9 @@ const ALL: FullView = { command: "habits", title: "Show All Habits" };
 
 /** The habits as rings. A click checks today; a habit that is checked opens its note instead. */
 export default function HabitRings() {
-  // All of them, not only the ones that fit: the habits that wait for today come first.
-  const { data, error, isLoading, reload } = useCard("list_habits", { limit: 100 }, readHabits);
-  const habits = openHabitsFirst(data?.items ?? []).slice(0, CARD_LIMIT);
+  // All pages, not only the habits that fit: the ones that wait for today come first.
+  const { data, error, isLoading, reload } = useCard(() => readAllPages(callNote62, "list_habits", readHabits));
+  const habits = openHabitsFirst(data ?? []).slice(0, CARD_LIMIT);
   return (
     <Widget.Gauges isLoading={isLoading} actions={<CardActions error={error} reload={reload} all={ALL} />}>
       <CardEmptyState error={error} title="No habits" subtitle="Add one in Note62" />
