@@ -1,9 +1,12 @@
-import { Color, Icon, List } from "@raycast/api";
+import { Action, Color, Icon, List } from "@raycast/api";
+import { callNote62 } from "./components/call-note62.ts";
 import { EmptyState } from "./components/empty-state.tsx";
 import { habitState } from "./components/habit-states.ts";
 import { noLinkAccessory, NoteActions } from "./components/note-actions.tsx";
+import { runWrite } from "./components/run-write.ts";
 import { useItems } from "./components/use-items.ts";
 import { readHabits, type Habit } from "./lib/shapes.ts";
+import { checkHabit, uncheckHabit } from "./lib/writing.ts";
 
 export default function Habits() {
   const { items, error, isLoading, pagination, reload } = useItems("list_habits", {}, readHabits);
@@ -17,10 +20,32 @@ export default function Habits() {
           title={habit.name}
           subtitle={habit.goal}
           accessories={accessories(habit)}
-          actions={<NoteActions link={habit.link} reload={reload} />}
+          actions={
+            <NoteActions link={habit.link} reload={reload}>
+              <HabitAction habit={habit} reload={reload} />
+            </NoteActions>
+          }
         />
       ))}
     </List>
+  );
+}
+
+function HabitAction({ habit, reload }: { habit: Habit; reload: () => void }) {
+  const { path, checkedToday } = habit;
+  async function toggle() {
+    const titles = checkedToday
+      ? { failure: "The check was not undone", success: "Check Undone" }
+      : { failure: "The habit was not checked", success: "Habit Checked" };
+    await runWrite(`habit:${path}`, titles, () => (checkedToday ? uncheckHabit : checkHabit)(callNote62, path));
+    reload();
+  }
+  return (
+    <Action
+      title={checkedToday ? "Undo Today" : "Check Today"}
+      icon={checkedToday ? Icon.Circle : Icon.CheckCircle}
+      onAction={toggle}
+    />
   );
 }
 
