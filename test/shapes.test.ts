@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { callTool, Note62Error } from "../src/lib/client.ts";
 import {
+  readDailyNote,
   readFavorites,
   readHabits,
   readRecentNotes,
@@ -69,6 +70,13 @@ test("reads the counts of the day", () => {
   const counts = { today: "2026-01-02", dueToday: 2, overdue: 1, doneToday: 0 };
   assert.deepEqual(readTaskCounts({ ...counts, extra: 1 }), counts);
   assert.throws(() => readTaskCounts({ ...counts, overdue: undefined }), isUnknownShape);
+});
+
+test("reads the daily note without its text", () => {
+  const daily = { path: "Journal/2026-01-02.md", exists: false };
+  assert.deepEqual(readDailyNote({ ...daily, content: "#", version: "1" }), daily);
+  assert.deepEqual(readDailyNote({ ...daily, outcome: "proposed", link }), { ...daily, outcome: "proposed", link });
+  assert.throws(() => readDailyNote({ path: daily.path }), isUnknownShape);
 });
 
 test("reads habits", () => {

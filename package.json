@@ -75,6 +75,12 @@
       "interval": "5m"
     },
     {
+      "name": "habit-rings",
+      "title": "Habits",
+      "description": "Your habits as rings, the ones that wait for today first. A click checks today.",
+      "interval": "15m"
+    },
+    {
       "name": "favorite-notes",
       "title": "Favorites",
       "description": "Your favorite notes. A click opens the note.",
@@ -91,6 +97,12 @@
       "title": "Summary of the Day",
       "description": "How many tasks are for today, overdue and done. A click opens the tasks.",
       "interval": "5m"
+    },
+    {
+      "name": "daily-note",
+      "title": "Daily Note",
+      "description": "Whether the note of today exists. A click opens it, or creates it.",
+      "interval": "15m"
     }
   ],
   "dependencies": {

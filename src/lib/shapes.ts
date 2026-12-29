@@ -77,6 +77,18 @@ export interface TaskCounts {
   doneToday: number;
 }
 
+/** The daily note of today. */
+export interface DailyNote extends Linked {
+  exists: boolean;
+  /** Only when the note was to be created and did not exist, see `WriteResult`. */
+  outcome?: string;
+}
+
+export interface WriteResult {
+  /** `applied`, `unchanged` or `proposed`: only the first two mean that the vault has the change. */
+  outcome: string;
+}
+
 export const readSearch = (value: unknown): Page<SearchHit> => readPage(new Fields(value, ""), readHit);
 export const readRecentNotes = (value: unknown): Page<NamedNote> => readPage(new Fields(value, ""), readNamedNote);
 export const readFavorites = readRecentNotes;
@@ -91,6 +103,15 @@ export function readTaskCounts(value: unknown): TaskCounts {
     overdue: counts.number("overdue"),
     doneToday: counts.number("doneToday"),
   };
+}
+
+export function readDailyNote(value: unknown): DailyNote {
+  const note = new Fields(value, "");
+  return { ...readLinked(note), exists: note.boolean("exists"), ...note.optional("outcome", "string") };
+}
+
+export function readWriteResult(value: unknown): WriteResult {
+  return { outcome: new Fields(value, "").string("outcome") };
 }
 
 const readHit = (item: Fields): SearchHit => ({

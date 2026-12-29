@@ -1,3 +1,6 @@
+import { cardFailureText, failureKind } from "./failures.ts";
+import type { DailyNote, Habit } from "./shapes.ts";
+
 /**
  * The snippet as Markdown that shows only text and the `**bold**` match. The rest is escaped: an image or a link in
  * a note must not load anything from the web in the preview.
@@ -55,4 +58,36 @@ export function shortDue(due: string | undefined, today: string, locale?: string
   const date = new Date(`${day}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return due;
   return date.toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** The habits that wait for today first, then the ones not planned for today, then the ones that are done. */
+export function openHabitsFirst(habits: Habit[]): Habit[] {
+  const rank = (habit: Habit) => (habit.checkedToday || habit.state === "done" ? 2 : habit.plannedToday ? 0 : 1);
+  // The sort is stable, so the order of the app stays in each part.
+  return habits.toSorted((a, b) => rank(a) - rank(b));
+}
+
+/** How full the ring of a habit is, and the text in the card, which says the same without the color. */
+export function habitGauge({ progress, checkedToday }: Habit): { fraction: number; value: string } {
+  if (!progress || progress.target <= 1) {
+    return { fraction: checkedToday ? 1 : 0, value: checkedToday ? "Done" : "Open" };
+  }
+  const { done, target } = progress;
+  return { fraction: Math.min(1, done / target), value: `${done}/${target}${checkedToday ? " ✓" : ""}` };
+}
+
+/** The text of the card of the daily note. Without a link it says only the state. */
+export function dailyNoteCard(note: DailyNote | undefined, error?: Error): { title: string; subtitle?: string } {
+  if (error) {
+    // Note62 refuses it when daily notes are off, and when the note is locked.
+    if (failureKind(error) === "refused") {
+      return { title: "No daily note available", subtitle: "Daily notes are off, or the note is locked" };
+    }
+    const { title, hint } = cardFailureText(error);
+    return { title, subtitle: hint };
+  }
+  if (!note) return { title: "Daily note" };
+  if (!note.exists) return { title: "No daily note yet", subtitle: "Press Enter to create it" };
+  const name = note.path.slice(note.path.lastIndexOf("/") + 1).replace(/\.md$/, "");
+  return { title: name, subtitle: note.link ? "Press Enter to open it" : "The daily note exists" };
 }
