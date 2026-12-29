@@ -71,11 +71,23 @@ export const createNote = (call: Call, title: string, content: string) =>
 
 export const capture = (call: Call, text: string) => write(call, "capture", { text });
 
-/** Whether a form still holds what was sent, so that nothing typed meanwhile is cleared. */
-export function sameValues<Values extends object>(sent: Values, now: Values): boolean {
+export interface NewJournalEntry {
+  /** The `id` from the list of journals. */
+  journal: string;
+  text: string;
+  /** `YYYY-MM-DD`; today of Note62 when left out. */
+  date?: string;
+}
+
+/** A new entry; an entry that is there is never changed. */
+export const addJournalEntry = (call: Call, { journal, text, date }: NewJournalEntry) =>
+  write(call, "add_journal_entry", { journal, text, ...(date && { date }) });
+
+/** Whether a form did not change, so that nothing typed during a write is cleared. */
+export function sameValues<Values extends object>(before: Values, now: Values): boolean {
   const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
-  return Object.keys({ ...sent, ...now }).every(
-    (key) => comparable(sent[key as keyof Values]) === comparable(now[key as keyof Values]),
+  return Object.keys({ ...before, ...now }).every(
+    (key) => comparable(before[key as keyof Values]) === comparable(now[key as keyof Values]),
   );
 }
 

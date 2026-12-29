@@ -12,9 +12,12 @@ import { failureKind } from "../lib/failures.ts";
 
 const BUNDLE_IDS = ["com.note62.app", "com.note62.app.direct"];
 
-/** What to do about a failure, the most fitting action first. The same in a command and in a widget. */
-export function FailureActions({ error, reload }: { error: Error; reload: () => void }) {
-  const kind = failureKind(error);
+/**
+ * What to do about a failure, or about a list that Note62 leaves empty; the most fitting action first. The same in a
+ * command and in a widget.
+ */
+export function FailureActions({ error, reload }: { error?: Error; reload: () => void }) {
+  const kind = error && failureKind(error);
   const openSettings = (
     <Action title="Open Extension Settings" icon={Icon.Gear} onAction={() => openExtensionPreferences()} />
   );

@@ -88,6 +88,13 @@
       "mode": "view"
     },
     {
+      "name": "new-journal-entry",
+      "title": "New Journal Entry",
+      "subtitle": "Note62",
+      "description": "Write a new entry into one of your journals.",
+      "mode": "view"
+    },
+    {
       "name": "open-daily-note",
       "title": "Open Daily Note",
       "subtitle": "Note62",
@@ -168,6 +175,16 @@
       "name": "complete-task",
       "title": "Complete Task",
       "description": "Mark a task as done."
+    },
+    {
+      "name": "list-journals",
+      "title": "List Journals",
+      "description": "List the journals by their names."
+    },
+    {
+      "name": "add-journal-entry",
+      "title": "Add Journal Entry",
+      "description": "Write a new entry into a journal."
     }
   ],
   "ai": {

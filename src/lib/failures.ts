@@ -38,6 +38,10 @@ const CARD_TEXTS: Record<FailureKind, FailureText> = {
   refused: { title: "Request refused", hint: "Press Enter to try again" },
 };
 
+/** Note62 does not say that the permission is missing: it leaves the journals out. */
+export const JOURNALS_HINT =
+  'A journal is missing? In the settings of Note62, under Agent, turn on "Journals: Names and New Entries" for Raycast.';
+
 export function failureKind(error: Error): FailureKind {
   return error instanceof Note62Error ? error.kind : "unknown-shape";
 }
