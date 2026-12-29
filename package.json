@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "note62",
   "title": "Note62",
-  "description": "Open the notes you edited last and your favorite notes in Note62.",
+  "description": "Search your Note62 notes and see your favorites, tasks and habits.",
   "icon": "icon.png",
   "author": "vaclavovic",
   "platforms": [
@@ -32,6 +32,13 @@
   ],
   "commands": [
     {
+      "name": "search-notes",
+      "title": "Search Notes",
+      "subtitle": "Note62",
+      "description": "Find notes by their name, aliases and text, with a preview of the match.",
+      "mode": "view"
+    },
+    {
       "name": "recent-notes",
       "title": "Recent Notes",
       "subtitle": "Note62",
@@ -43,6 +50,20 @@
       "title": "Favorites",
       "subtitle": "Note62",
       "description": "Open one of your favorite notes.",
+      "mode": "view"
+    },
+    {
+      "name": "tasks",
+      "title": "Tasks",
+      "subtitle": "Note62",
+      "description": "See the tasks for today, the overdue ones and other views.",
+      "mode": "view"
+    },
+    {
+      "name": "habits",
+      "title": "Habits",
+      "subtitle": "Note62",
+      "description": "See your habits and how they are going.",
       "mode": "view"
     }
   ],

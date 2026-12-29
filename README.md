@@ -1,20 +1,23 @@
 # Note62 for Raycast
 
-Open your [Note62](https://github.com/note62/note62) notes without leaving the keyboard.
+Search your [Note62](https://github.com/note62/note62) notes and see your favorites, tasks and habits without leaving the keyboard.
 
 > [!NOTE]
 > The extension is in development and not in the Raycast Store yet. It needs a version of Note62 with the structured interface (`interfaceVersion` 1), which is being added to the app.
 
 ## Commands
 
-| Command      | What it does                                |
-| ------------ | ------------------------------------------- |
-| Recent Notes | The notes you edited last, the newest first |
-| Favorites    | Your favorites, in the order of the app     |
+| Command      | What it does                                                                           |
+| ------------ | -------------------------------------------------------------------------------------- |
+| Search Notes | Finds notes by their name, aliases and text, with a preview of the match               |
+| Recent Notes | The notes you edited last, the newest first                                            |
+| Favorites    | Your favorites, in the order of the app                                                |
+| Tasks        | Overdue and today's tasks, and the other views of tasks in the menu next to the search |
+| Habits       | Your habits with their goal, progress and state                                        |
 
 Enter opens the note in Note62. A note that has no ID yet has no link and cannot be opened from Raycast; Note62 gives it one with its next change.
 
-For now the commands only read. Search, tasks and habits come next, then writing.
+For now the commands only read. Writing (new notes, quick capture, ticking tasks and habits) comes next.
 
 ## Setup
 
@@ -27,6 +30,7 @@ For now the commands only read. Search, tasks and habits come next, then writing
 - The extension talks only to Note62 on the same Mac, at `127.0.0.1`. It reads neither the files of the vault nor its index.
 - Locked notes and excluded folders are never in the answers of Note62.
 - The token is kept by Raycast as a password. Notes are only in memory while a command is open; the extension writes none of them to the disk.
+- The preview shows plain text, so an image or a link in a note loads nothing from the web.
 
 ## Development
 
