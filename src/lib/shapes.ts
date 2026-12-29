@@ -84,6 +84,20 @@ export interface DailyNote extends Linked {
   outcome?: string;
 }
 
+/** The text of a note, or the part of it that fits. */
+export interface NoteText extends Linked {
+  title: string;
+  version: string;
+  totalLines: number;
+  startLine: number;
+  endLine: number;
+  text: string;
+  truncated: boolean;
+  /** Where to read on when `truncated`. */
+  nextStartLine?: number;
+  nextStartCharacter?: number;
+}
+
 export interface WriteResult {
   /** `applied`, `unchanged` or `proposed`: only the first two mean that the vault has the change. */
   outcome: string;
@@ -108,6 +122,22 @@ export function readTaskCounts(value: unknown): TaskCounts {
 export function readDailyNote(value: unknown): DailyNote {
   const note = new Fields(value, "");
   return { ...readLinked(note), exists: note.boolean("exists"), ...note.optional("outcome", "string") };
+}
+
+export function readNoteText(value: unknown): NoteText {
+  const note = new Fields(value, "");
+  return {
+    ...readLinked(note),
+    title: note.string("title"),
+    version: note.string("version"),
+    totalLines: note.number("totalLines"),
+    startLine: note.number("startLine"),
+    endLine: note.number("endLine"),
+    text: note.string("text"),
+    truncated: note.boolean("truncated"),
+    ...note.optional("nextStartLine", "number"),
+    ...note.optional("nextStartCharacter", "number"),
+  };
 }
 
 export function readWriteResult(value: unknown): WriteResult {

@@ -45,6 +45,10 @@ Besides the four commands above, Tasks can complete a task or move it to tomorro
 - A write is sent once and is never repeated by itself. After a failure what you typed stays in the form.
 - When Note62 keeps a change as a proposal, it says that the change waits for your approval: it is not saved yet.
 
+## AI tools
+
+Raycast AI can search and read notes, list tasks and habits, add a note, add a task and complete a task. Every tool that writes asks for your confirmation first. The answers of these tools, including the text of notes, go to the AI model that Raycast uses, so use them only for what you are willing to send there. A change that waits for your approval in Note62 is reported as waiting, not as saved.
+
 ## Setup
 
 1. Open Note62 on this Mac and open a vault.
@@ -53,7 +57,7 @@ Besides the four commands above, Tasks can complete a task or move it to tomorro
 
 ## Privacy
 
-- The extension talks only to Note62 on the same Mac, at `127.0.0.1`. It reads neither the files of the vault nor its index.
+- The extension talks only to Note62 on the same Mac, at `127.0.0.1`. It reads neither the files of the vault nor its index. The one exception to staying on the Mac is Raycast AI: what the AI tools answer goes to its model.
 - Locked notes and excluded folders are never in the answers of Note62.
 - The token is kept by Raycast as a password. What a command shows is only in memory while it is open; the extension writes none of it to the disk. Raycast can keep a text you have typed into a form and not sent as a draft.
 - **Widgets are different:** Raycast keeps the last card of each widget on the disk to show it right away. A card has the names of notes or the texts of tasks, never the text of a note. It is replaced at the next refresh (5 to 15 minutes), also when Note62 does not answer. If you do not want that, do not add the widget.
