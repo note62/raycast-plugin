@@ -45,7 +45,11 @@ export default function HabitRings() {
 
 function HabitActions({ habit, reload }: { habit: Habit; reload: () => Promise<void> }) {
   const { path, link, checkedToday } = habit;
-  const check = () => runWrite("The habit was not checked", () => checkHabit(callNote62, path), reload);
+  const check = async () => {
+    await runWrite(`habit:${path}`, { failure: "The habit was not checked" }, () => checkHabit(callNote62, path));
+    // The card is read again in any case, so it shows what is really saved.
+    await reload();
+  };
   return (
     <ActionPanel>
       {!checkedToday && <Action title="Check Today" icon={Icon.CheckCircle} onAction={check} />}

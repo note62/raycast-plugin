@@ -1,10 +1,13 @@
-import { Color, Icon, List } from "@raycast/api";
+import { Action, Color, Icon, Keyboard, List } from "@raycast/api";
 import { useState } from "react";
+import { callNote62 } from "./components/call-note62.ts";
 import { EmptyState } from "./components/empty-state.tsx";
 import { noLinkAccessory, NoteActions } from "./components/note-actions.tsx";
+import { runWrite } from "./components/run-write.ts";
 import { useItems } from "./components/use-items.ts";
 import { groupTitle, inSections, isOverdue } from "./lib/present.ts";
 import { readTasks, type Task } from "./lib/shapes.ts";
+import { completeTask, moveToTomorrow } from "./lib/writing.ts";
 
 const VIEWS = [
   ["today", "Today"],
@@ -26,7 +29,7 @@ const STATE_ICONS: Record<string, Icon> = {
 /** The tasks with the one thing that depends on the day of the page. */
 function readTaskItems(value: unknown) {
   const { today, items, nextCursor } = readTasks(value);
-  return { items: items.map((task) => ({ ...task, overdue: isOverdue(task, today) })), nextCursor };
+  return { items: items.map((task) => ({ ...task, today, overdue: isOverdue(task, today) })), nextCursor };
 }
 
 export default function Tasks() {
@@ -56,12 +59,43 @@ export default function Tasks() {
               subtitle={task.noteTitle}
               keywords={task.tags}
               accessories={accessories(task)}
-              actions={<NoteActions link={task.link} reload={reload} />}
+              actions={
+                <NoteActions link={task.link} reload={reload}>
+                  <TaskActions task={task} reload={reload} />
+                </NoteActions>
+              }
             />
           ))}
         </List.Section>
       ))}
     </List>
+  );
+}
+
+/** A task that is done or cancelled has nothing to change here. */
+function TaskActions({ task, reload }: { task: Task & { today: string }; reload: () => void }) {
+  if (task.state === "done" || task.state === "cancelled") return null;
+  // The list is read again in any case, so it shows what is really saved.
+  const complete = async () => {
+    const titles = { failure: "The task was not completed", success: "Task Completed" };
+    await runWrite(`task:${task.id}`, titles, () => completeTask(callNote62, task));
+    reload();
+  };
+  const move = async () => {
+    const titles = { failure: "The task was not moved", success: "Moved to Tomorrow" };
+    await runWrite(`task:${task.id}`, titles, () => moveToTomorrow(callNote62, task, task.today));
+    reload();
+  };
+  return (
+    <>
+      <Action title="Complete Task" icon={Icon.CheckCircle} onAction={complete} />
+      <Action
+        title="Move to Tomorrow"
+        icon={Icon.Calendar}
+        shortcut={Keyboard.Shortcut.Common.MoveDown}
+        onAction={move}
+      />
+    </>
   );
 }
 

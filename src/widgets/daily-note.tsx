@@ -5,7 +5,7 @@ import { runWrite } from "../components/run-write.ts";
 import { useCard } from "../components/widget-card.tsx";
 import { dailyNoteCard } from "../lib/present.ts";
 import { readDailyNote } from "../lib/shapes.ts";
-import { createDailyNote, DAILY_NOTE_ARGUMENTS } from "../lib/writing.ts";
+import { DAILY_NOTE_ARGUMENTS, openDailyNote } from "../lib/writing.ts";
 
 /** Whether the note of today exists. A click opens it, or creates it and opens it. */
 export default function DailyNote() {
@@ -14,15 +14,14 @@ export default function DailyNote() {
   );
   const card = dailyNoteCard(data, error);
 
-  const create = () =>
-    runWrite(
-      "The daily note was not created",
-      async () => {
-        const { link } = await createDailyNote(callNote62);
-        if (link) await open(link);
-      },
-      reload,
-    );
+  const create = async () => {
+    await runWrite("daily-note", { failure: "The daily note was not created" }, async () => {
+      const { saved, note } = await openDailyNote(callNote62);
+      if (saved === "saved" && note.link) await open(note.link);
+      return saved;
+    });
+    await reload();
+  };
 
   const link = data?.link;
   return (

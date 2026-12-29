@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "note62",
   "title": "Note62",
-  "description": "Search your Note62 notes and see your favorites, tasks and habits.",
+  "description": "Search and write your Note62 notes, tasks and habits.",
   "icon": "icon.png",
   "author": "vaclavovic",
   "platforms": [
@@ -65,6 +65,34 @@
       "subtitle": "Note62",
       "description": "See your habits and how they are going.",
       "mode": "view"
+    },
+    {
+      "name": "new-note",
+      "title": "New Note",
+      "subtitle": "Note62",
+      "description": "Write a new note into the Inbox.",
+      "mode": "view"
+    },
+    {
+      "name": "new-task",
+      "title": "New Task",
+      "subtitle": "Note62",
+      "description": "Add a task with a due date, a priority and tags.",
+      "mode": "view"
+    },
+    {
+      "name": "quick-capture",
+      "title": "Quick Capture",
+      "subtitle": "Note62",
+      "description": "Add a thought to the quick note of the vault.",
+      "mode": "view"
+    },
+    {
+      "name": "open-daily-note",
+      "title": "Open Daily Note",
+      "subtitle": "Note62",
+      "description": "Open the note of today, or create it first.",
+      "mode": "no-view"
     }
   ],
   "widgets": [

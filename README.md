@@ -7,13 +7,17 @@ Search your [Note62](https://github.com/note62/note62) notes and see your favori
 
 ## Commands
 
-| Command      | What it does                                                                           |
-| ------------ | -------------------------------------------------------------------------------------- |
-| Search Notes | Finds notes by their name, aliases and text, with a preview of the match               |
-| Recent Notes | The notes you edited last, the newest first                                            |
-| Favorites    | Your favorites, in the order of the app                                                |
-| Tasks        | Overdue and today's tasks, and the other views of tasks in the menu next to the search |
-| Habits       | Your habits with their goal, progress and state                                        |
+| Command         | What it does                                                                           |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Search Notes    | Finds notes by their name, aliases and text, with a preview of the match               |
+| Recent Notes    | The notes you edited last, the newest first                                            |
+| Favorites       | Your favorites, in the order of the app                                                |
+| Tasks           | Overdue and today's tasks, and the other views of tasks in the menu next to the search |
+| Habits          | Your habits with their goal, progress and state                                        |
+| New Note        | Writes a note into the Inbox                                                           |
+| New Task        | Adds a task with a due date, a priority and tags                                       |
+| Quick Capture   | Adds a thought to the quick note                                                       |
+| Open Daily Note | Opens the note of today, or creates it first                                           |
 
 Enter opens the note in Note62. A note that has no ID yet has no link and cannot be opened from Raycast; Note62 gives it one with its next change.
 
@@ -32,9 +36,14 @@ Raycast 2.16 or newer shows them in Root Search. Add them in Manage Widgets.
 
 A widget changes nothing when it loads. When Note62 is not running or the token is not valid, the card says so and Enter leads to the fix.
 
-Only two clicks write: checking a habit and creating the daily note. They need writing to be allowed in the settings of Note62, under Agent. When a write fails, a message says why and the card shows what is really saved.
+Only two clicks write: checking a habit and creating the daily note. A failed write says why and the card shows what is really saved.
 
-The commands only read for now. Writing in them (new notes, quick capture, ticking tasks and habits) comes next.
+## Writing
+
+Besides the four commands above, Tasks can complete a task or move it to tomorrow, and Habits can check today or undo it. Writing needs to be allowed in the settings of Note62, under Agent.
+
+- A write is sent once and is never repeated by itself. After a failure what you typed stays in the form.
+- When Note62 keeps a change as a proposal, it says that the change waits for your approval: it is not saved yet.
 
 ## Setup
 
@@ -46,7 +55,7 @@ The commands only read for now. Writing in them (new notes, quick capture, ticki
 
 - The extension talks only to Note62 on the same Mac, at `127.0.0.1`. It reads neither the files of the vault nor its index.
 - Locked notes and excluded folders are never in the answers of Note62.
-- The token is kept by Raycast as a password. What a command shows is only in memory while it is open; the extension writes none of it to the disk.
+- The token is kept by Raycast as a password. What a command shows is only in memory while it is open; the extension writes none of it to the disk. Raycast can keep a text you have typed into a form and not sent as a draft.
 - **Widgets are different:** Raycast keeps the last card of each widget on the disk to show it right away. A card has the names of notes or the texts of tasks, never the text of a note. It is replaced at the next refresh (5 to 15 minutes), also when Note62 does not answer. If you do not want that, do not add the widget.
 - The preview shows plain text, so an image or a link in a note loads nothing from the web.
 
