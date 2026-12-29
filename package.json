@@ -1,0 +1,67 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "note62",
+  "title": "Note62",
+  "description": "Open the notes you edited last and your favorite notes in Note62.",
+  "icon": "icon.png",
+  "author": "vaclavovic",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "private": true,
+  "preferences": [
+    {
+      "name": "token",
+      "title": "Token",
+      "description": "The token of Raycast from the settings of Note62. It allows reading your notes, so keep it private.",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "port",
+      "title": "Port",
+      "description": "The port of the MCP server in the settings of Note62.",
+      "type": "textfield",
+      "default": "47262",
+      "required": false
+    }
+  ],
+  "commands": [
+    {
+      "name": "recent-notes",
+      "title": "Recent Notes",
+      "subtitle": "Note62",
+      "description": "Open one of the notes you edited last.",
+      "mode": "view"
+    },
+    {
+      "name": "favorites",
+      "title": "Favorites",
+      "subtitle": "Note62",
+      "description": "Open one of your favorite notes.",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop",
+    "lint": "ray lint && eslint test && prettier --check .",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\""
+  }
+}
